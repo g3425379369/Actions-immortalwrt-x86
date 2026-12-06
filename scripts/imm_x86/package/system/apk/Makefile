@@ -57,7 +57,6 @@ MESON_COMMON_ARGS = \
 	-Dhelp=enabled \
 	-Dlua_version=5.1 \
 	-Ddefault_library=static \
-	-Durl_backend=libfetch \
 	-Dzstd=disabled \
 	-Dpython=disabled \
 	-Dtests=disabled
