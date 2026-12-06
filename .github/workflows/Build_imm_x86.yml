@@ -138,7 +138,7 @@ jobs:
        include-hidden-files: true
 
     - name: Cache host tools
-      uses: actions/cache@v5
+      uses: actions/cache@v6
       with:
         path: |
           /mnt/openwrt/staging_dir/host
@@ -147,7 +147,7 @@ jobs:
         restore-keys: tools-
 
     - name: Cache toolchain
-      uses: actions/cache@v5
+      uses: actions/cache@v6
       with:
         path: |
           /mnt/openwrt/staging_dir/toolchain-*
@@ -155,14 +155,23 @@ jobs:
         key: tc-${{ github.run_id }}
         restore-keys: tc-
 
+    - name: Cache ccache
+      id: cache-ccache
+      uses: actions/cache@v6
+      with:
+        path: /mnt/openwrt/.ccache
+        key: ccache-${{ github.run_id }}
+        restore-keys: |
+          ccache-
+
     - name: Cache dl
       id: cache-dl
-      uses: actions/cache@v5
+      uses: actions/cache@v6
       with:
-        path: openwrt/dl
-        key: dl-${{ runner.os }}-immortalwrt-${{ hashFiles('openwrt/feeds.conf.default') }}
+        path: /mnt/openwrt/dl
+        key: dl-${{ github.run_id }}
         restore-keys: |
-          dl-${{ runner.os }}-immortalwrt-
+          dl-
 
     - name: make -j$(nproc)
       id: compile
@@ -174,6 +183,8 @@ jobs:
         make -j$(nproc) -k || make -j1 -k V=s
         ) || if ss -tn | grep -q ':22 '; then true; else exit 1; fi 
         while ss -tn | grep -q ':22 '; do sleep 5; done
+
+        CCACHE_DIR=/mnt/openwrt/.ccache CCACHE_BASEDIR="$PWD" ccache -s
 
         echo "status=success" >> $GITHUB_OUTPUT
         echo "FILE_DATE=$(date +"%Y%m%d%H%M")" >> $GITHUB_ENV
