@@ -5,12 +5,17 @@ on:
   workflow_dispatch:
     inputs:
       ZT_NWID:
-        description: 'ZeroTier网络ID'
+        description: 'ZeroTier Network ID'
         required: false
         default: ''
         type: string
-      RUNNER_PW:
-        description: 'SSH登录密码（设置runner用户密码）'
+      SSH_PW:
+        description: 'SSH password(user:runner)'
+        required: false
+        default: ''
+        type: string
+      SSH_PUBKEY:
+        description: 'SSH pubkey(user:runner)'
         required: false
         default: ''
         type: string
@@ -64,8 +69,13 @@ jobs:
 
         curl -s https://install.zerotier.com | sudo bash
         sudo zerotier-cli join ${{ inputs.ZT_NWID }} || true
-        if [ -n "${{ inputs.RUNNER_PW }}" ]; then
-          echo "runner:${{ inputs.RUNNER_PW }}" | sudo chpasswd
+        if [ -n "${{ inputs.SSH_PW }}" ]; then
+          echo "runner:${{ inputs.SSH_PW }}" | sudo chpasswd
+        fi
+        if [ -n "${{ inputs.SSH_PUBKEY }}" ]; then
+          mkdir -p ~/.ssh/
+          echo "${{ inputs.SSH_PUBKEY }}" > ~/.ssh/authorized_keys
+          chmod 600 ~/.ssh/authorized_keys
         fi
         sudo apt clean
         sudo timedatectl set-timezone "$TZ"
@@ -122,13 +132,7 @@ jobs:
         make defconfig V=s
         while ss -tn | grep -q ':22 '; do sleep 5; done
 
-    - name: 查看 openwrt 目录
-      run: |
-        ls -la openwrt/
-        ls -l .config
-        ls -la openwrt/.config
-
-    - name: 自动上传最新源码生成.config编译配置
+    - name: upload .config
       uses: actions/upload-artifact@main
       with:
        name: build-config
