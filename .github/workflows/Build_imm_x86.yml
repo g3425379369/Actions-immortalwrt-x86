@@ -182,13 +182,15 @@ jobs:
       run: |
         cd openwrt
         echo -e "$(nproc) thread compile"
+
+        CCACHE_DIR=/mnt/openwrt/.ccache ccache -M 10G
         
         (
         make -j$(nproc) -k || make -j1 -k V=s
         ) || if ss -tn | grep -q ':22 '; then true; else exit 1; fi 
         while ss -tn | grep -q ':22 '; do sleep 5; done
 
-        CCACHE_DIR=/mnt/openwrt/.ccache CCACHE_BASEDIR="$PWD" ccache -s
+        CCACHE_DIR=/mnt/openwrt/.ccache ccache -s
 
         echo "status=success" >> $GITHUB_OUTPUT
         echo "FILE_DATE=$(date +"%Y%m%d%H%M")" >> $GITHUB_ENV
