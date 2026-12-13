@@ -141,23 +141,23 @@ jobs:
          ${{ github.workspace }}/openwrt/feeds.conf.default
        include-hidden-files: true
 
-    - name: Cache host tools
-      uses: actions/cache@v6
-      with:
-        path: |
-          /mnt/openwrt/staging_dir/host
-          /mnt/openwrt/build_dir/host
-        key: tools-${{ github.run_id }}
-        restore-keys: tools-
+    # - name: Cache host tools
+    #   uses: actions/cache@v6
+    #   with:
+    #     path: |
+    #       /mnt/openwrt/staging_dir/host
+    #       /mnt/openwrt/build_dir/host
+    #     key: tools-${{ github.run_id }}
+    #     restore-keys: tools-
 
-    - name: Cache toolchain
-      uses: actions/cache@v6
-      with:
-        path: |
-          /mnt/openwrt/staging_dir/toolchain-*
-          /mnt/openwrt/build_dir/toolchain-*
-        key: tc-${{ github.run_id }}
-        restore-keys: tc-
+    # - name: Cache toolchain
+    #   uses: actions/cache@v6
+    #   with:
+    #     path: |
+    #       /mnt/openwrt/staging_dir/toolchain-*
+    #       /mnt/openwrt/build_dir/toolchain-*
+    #     key: tc-${{ github.run_id }}
+    #     restore-keys: tc-
 
     - name: Cache ccache
       id: cache-ccache
