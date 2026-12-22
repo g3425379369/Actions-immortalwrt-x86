@@ -186,7 +186,7 @@ jobs:
         CCACHE_DIR=/mnt/openwrt/.ccache ccache -M 10G
         
         (
-        make -j$(nproc) -k || make -j1 -k V=s
+        make -j$(nproc) -k || make -j$(nproc) -k
         ) || true
         while ss -tn | grep -q ':22 '; do sleep 5; done
 
