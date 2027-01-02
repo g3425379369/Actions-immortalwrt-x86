@@ -214,7 +214,7 @@ jobs:
         cd openwrt/bin/targets/*/*
         zip -r kmods.zip ./packages/ || true
         rm -rf packages
-        gzip *ext4* || true
+        libdeflate-gzip *ext4* || true
         echo "FIRMWARE=$PWD" >> $GITHUB_ENV
         echo "status=success" >> $GITHUB_OUTPUT
 
